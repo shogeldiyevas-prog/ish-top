@@ -12,7 +12,16 @@ def env(name, default=""):
     return os.getenv(name, default).strip().strip("\"'")
 
 
-BOT_TOKEN = env("BOT_TOKEN")
+def clean_token(t):
+    t = t.strip().strip("\"'")
+    if t.upper().startswith("BOT_TOKEN="):
+        t = t.split("=", 1)[1].strip().strip("\"'")
+    if t.lower().startswith("bot") and t[3:4].isdigit():
+        t = t[3:]
+    return t
+
+
+BOT_TOKEN = clean_token(env("BOT_TOKEN"))
 GEMINI_KEY = env("GEMINI_API_KEY")
 GEMINI_MODEL = env("GEMINI_MODEL", "gemini-2.5-flash")
 DB = os.path.join(BASE, "users.db")
@@ -22,6 +31,7 @@ TOKEN_OK = bool(BOT_TOKEN) and "bu_yerga" not in BOT_TOKEN
 app = Flask(__name__)
 app.secret_key = env("SECRET_KEY") or secrets.token_hex(16)
 BOT_USER = ""
+BOT_ERR = ""
 print("BOT_TOKEN:", "topildi" if TOKEN_OK else "TOPILMADI", "| GEMINI_API_KEY:",
       "topildi" if GEMINI_KEY else "TOPILMADI", flush=True)
 
@@ -43,7 +53,7 @@ def tg(method, **data):
     try:
         return requests.post(f"{TG}/{method}", json=data, timeout=35).json()
     except (requests.RequestException, ValueError) as e:
-        return {"ok": False, "error": str(e)}
+        return {"ok": False, "error": str(e).replace(BOT_TOKEN, "***")[:200]}
 
 
 def handle_start(chat, token):
@@ -60,11 +70,12 @@ def handle_start(chat, token):
 
 
 def poll():
-    global BOT_USER
+    global BOT_USER, BOT_ERR
     while not BOT_USER:
         res = tg("getMe")
         BOT_USER = (res.get("result") or {}).get("username", "")
         if not BOT_USER:
+            BOT_ERR = f"{res.get('error_code', '')} {res.get('description') or res.get('error', '')}".strip()
             print("Telegram getMe xatosi:", res, flush=True)
             time.sleep(5)
     print("Bot ishga tushdi: @" + BOT_USER, flush=True)
@@ -119,7 +130,9 @@ def home():
 
 @app.get("/api/status")
 def status():
-    return jsonify(bot_token_set=TOKEN_OK, bot_username=BOT_USER, gemini_key_set=bool(GEMINI_KEY))
+    return jsonify(bot_token_set=TOKEN_OK, bot_username=BOT_USER, bot_error=BOT_ERR,
+                   token_length=len(BOT_TOKEN), token_has_colon=":" in BOT_TOKEN,
+                   gemini_key_set=bool(GEMINI_KEY))
 
 
 @app.post("/api/register")
