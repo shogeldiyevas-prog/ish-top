@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IshTop | Ish qidiruvchilar uchun</title>
+<style>
+:root{--bg:#F1F5F4;--card:#fff;--ink:#14231F;--muted:#5E716C;--accent:#0F766E;--soft:#E3F1EE;--line:#D5E1DE}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1715;--card:#16211F;--ink:#E6F0EE;--muted:#93A8A3;--accent:#34D3C0;--soft:#1C2E2B;--line:#2A3B38}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5vw}
+.logo{font-weight:800;font-size:1.3rem}.logo b{color:var(--accent)}
+.view{display:none;max-width:1000px;margin:0 auto;padding:3vh 5vw 8vh}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.auth{max-width:440px;margin:0 auto}
+h1{font-size:1.7rem;margin-bottom:6px}.sub{color:var(--muted);margin-bottom:18px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--soft);padding:5px;border-radius:12px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;padding:9px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);font-weight:600}
+form{display:grid;gap:10px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px;cursor:pointer;text-align:center;text-decoration:none;display:block}
+@media(prefers-color-scheme:dark){.btn{color:#08201C}}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.msg{min-height:1.4em;color:#C2410C;font-size:.92rem}
+.step{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.dash{display:grid;grid-template-columns:320px 1fr;gap:20px}
+@media(max-width:800px){.dash{grid-template-columns:1fr}}
+.profile{text-align:center;height:fit-content}
+.avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#0F766E,#F59E0B)}
+.profile h2{font-size:1.35rem}.user{color:var(--accent);font-weight:600;margin-bottom:14px}
+.info{text-align:left;border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:8px}
+.info span{color:var(--muted)}
+.badge{display:inline-block;background:var(--soft);color:var(--accent);font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:99px;margin:6px 0 14px}
+.chat{display:flex;flex-direction:column;height:min(70vh,640px)}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px}
+.b{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.b.me{align-self:flex-end;background:var(--accent);color:#fff}
+@media(prefers-color-scheme:dark){.b.me{color:#08201C}}
+.b.ai{align-self:flex-start;background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{font:inherit;font-size:.88rem;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.send{display:grid;grid-template-columns:1fr auto;gap:8px}.send .btn{padding:12px 20px}
+</style>
+</head>
+<body>
+<header><span class="logo">Ish<b>Top</b></span><button class="btn ghost" id="out" style="display:none;padding:8px 16px">Chiqish</button></header>
+
+<section class="view on" id="v-auth"><div class="card auth">
+  <h1>Ish topishni boshlang</h1><p class="sub">Ro'yxatdan o'ting va AI yordamchidan maslahat oling.</p>
+  <div class="tabs"><button class="on" data-t="reg">Ro'yxatdan o'tish</button><button data-t="log">Kirish</button></div>
+  <form id="f-reg">
+    <div class="row"><input name="fname" placeholder="Ism" required maxlength="50"><input name="lname" placeholder="Familiya" required maxlength="50"></div>
+    <input name="username" placeholder="Username (masalan, sabrina_01)" required maxlength="20">
+    <input name="phone" placeholder="Telefon: +998901234567" required maxlength="16" inputmode="tel">
+    <input name="password" type="password" placeholder="Parol (kamida 6 belgi)" required minlength="6">
+    <button class="btn">Davom etish</button><p class="msg"></p>
+  </form>
+  <form id="f-log" style="display:none">
+    <input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Parol" required>
+    <button class="btn">Kirish</button><p class="msg"></p>
+  </form>
+</div></section>
+
+<section class="view" id="v-ver"><div class="card auth">
+  <h1>Telegram orqali tasdiqlang</h1><p class="sub">Hisobingiz haqiqiy ekanini tekshiramiz.</p>
+  <div class="step"><b>1.</b> Botni oching va <b>Start</b> tugmasini bosing.</div>
+  <a class="btn" id="tglink" target="_blank" rel="noopener" style="margin-bottom:14px">Telegram botni ochish</a>
+  <div class="step"><b>2.</b> Bot yuborgan 6 xonali kodni kiriting.</div>
+  <form id="f-ver"><input name="code" placeholder="123456" inputmode="numeric" maxlength="6" required><button class="btn">Tasdiqlash</button><p class="msg"></p></form>
+</div></section>
+
+<section class="view" id="v-dash"><div class="dash">
+  <aside class="card profile">
+    <div class="avatar" id="av"></div><h2 id="nm"></h2><p class="user" id="un"></p>
+    <span class="badge">Telegram orqali tasdiqlangan</span>
+    <div class="info"><span>Ism</span><b id="p1"></b></div>
+    <div class="info"><span>Familiya</span><b id="p2"></b></div>
+    <div class="info"><span>Telefon</span><b id="p3"></b></div>
+  </aside>
+  <div class="card chat">
+    <h2 style="margin-bottom:10px">AI maslahatchi</h2>
+    <div class="chips" id="chips"></div>
+    <div class="log" id="log"><div class="b ai">Salom! Ish qidirish bo'yicha istalgan savolingizni bering: rezyume, suhbat, kasb tanlash va boshqalar.</div></div>
+    <form class="send" id="f-chat"><input name="q" placeholder="Savolingizni yozing..." autocomplete="off" required><button class="btn">Yuborish</button></form>
+  </div>
+</div></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+async function api(u,b){try{const r=await fetch(u,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});return await r.json()}catch{return{ok:false,error:"Server bilan aloqa yo'q."}}}
+function view(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));$("#out").style.display=id==="v-dash"?"":"none"}
+const data=f=>Object.fromEntries(new FormData(f));
+let pending="",hist=[];
+
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("#f-reg").style.display=b.dataset.t==="reg"?"":"none";$("#f-log").style.display=b.dataset.t==="log"?"":"none"});
+
+function dash(u){
+  $("#av").textContent=(u.fname[0]+u.lname[0]).toUpperCase();
+  $("#nm").textContent=u.fname+" "+u.lname;$("#un").textContent="@"+u.username;
+  $("#p1").textContent=u.fname;$("#p2").textContent=u.lname;$("#p3").textContent=u.phone;view("v-dash");
+}
+async function submit(f,fn){const m=f.querySelector(".msg"),b=f.querySelector("button");m.textContent="";b.disabled=true;const r=await fn(data(f));b.disabled=false;if(!r.ok)m.textContent=r.error||"Xatolik.";return r}
+
+$("#f-reg").onsubmit=async e=>{e.preventDefault();const r=await submit(e.target,d=>api("/api/register",d));if(r.ok){pending=r.username;$("#tglink").href=r.link;view("v-ver")}};
+$("#f-ver").onsubmit=async e=>{e.preventDefault();const r=await submit(e.target,d=>api("/api/verify",{username:pending,code:d.code}));if(r.ok)dash(r.user)};
+$("#f-log").onsubmit=async e=>{e.preventDefault();const r=await submit(e.target,d=>api("/api/login",d));if(r.ok)dash(r.user)};
+$("#out").onclick=async()=>{await api("/api/logout",{});hist=[];location.reload()};
+
+function bubble(t,c){const d=document.createElement("div");d.className="b "+c;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9;return d}
+["Rezyume qanday yozaman?","Suhbatga qanday tayyorlanaman?","Qaysi kasb menga mos?"].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{$("#f-chat input").value=t;$("#f-chat input").focus()};$("#chips").append(b)});
+$("#f-chat").onsubmit=async e=>{e.preventDefault();const i=e.target.q,q=i.value.trim();if(!q)return;i.value="";
+  bubble(q,"me");hist.push({role:"user",text:q});const w=bubble("Yozmoqda...","ai");
+  const r=await api("/api/chat",{messages:hist});w.textContent=r.ok?r.text:(r.error||"Xatolik.");if(r.ok)hist.push({role:"model",text:r.text})};
+
+api("/api/me").then(r=>{if(r.ok)dash(r.user)});
+</script>
+</body>
+</html>
