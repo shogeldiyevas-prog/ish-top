@@ -69,15 +69,28 @@ def handle_start(chat, token):
        text=f"Salom, {u['fname']}! Tasdiqlash kodingiz: {code}\nKod 10 daqiqa amal qiladi. Uni saytga kiriting.")
 
 
-def poll():
+POLL_THREAD = None
+
+
+def get_me():
+    """Bot nomini Telegramdan oladi. Xato bo'lsa, sababini BOT_ERR ga yozadi."""
     global BOT_USER, BOT_ERR
-    while not BOT_USER:
-        res = tg("getMe")
-        BOT_USER = (res.get("result") or {}).get("username", "")
-        if not BOT_USER:
-            BOT_ERR = f"{res.get('error_code', '')} {res.get('description') or res.get('error', '')}".strip()
-            print("Telegram getMe xatosi:", res, flush=True)
-            time.sleep(5)
+    try:
+        res = requests.get(f"{TG}/getMe", timeout=10).json()
+    except (requests.RequestException, ValueError) as e:
+        res = {"ok": False, "error": str(e).replace(BOT_TOKEN, "***")[:200]}
+    BOT_USER = (res.get("result") or {}).get("username", "")
+    if BOT_USER:
+        BOT_ERR = ""
+    else:
+        BOT_ERR = f"{res.get('error_code', '')} {res.get('description') or res.get('error', '')}".strip()
+        print("Telegram getMe xatosi:", BOT_ERR, flush=True)
+    return BOT_USER
+
+
+def poll():
+    while not get_me():
+        time.sleep(5)
     print("Bot ishga tushdi: @" + BOT_USER, flush=True)
     offset = 0
     while True:
@@ -100,8 +113,14 @@ def poll():
                    text="Salom! Saytda ro'yxatdan o'tishni boshlang va u yerdagi tugmani bosing.")
 
 
-if TOKEN_OK:
-    threading.Thread(target=poll, daemon=True).start()
+def start_poller():
+    global POLL_THREAD
+    if TOKEN_OK and (POLL_THREAD is None or not POLL_THREAD.is_alive()):
+        POLL_THREAD = threading.Thread(target=poll, daemon=True)
+        POLL_THREAD.start()
+
+
+start_poller()
 
 
 def err(msg, code=400):
@@ -131,6 +150,7 @@ def home():
 @app.get("/api/status")
 def status():
     return jsonify(bot_token_set=TOKEN_OK, bot_username=BOT_USER, bot_error=BOT_ERR,
+                   poller_alive=bool(POLL_THREAD and POLL_THREAD.is_alive()),
                    token_length=len(BOT_TOKEN), token_has_colon=":" in BOT_TOKEN,
                    gemini_key_set=bool(GEMINI_KEY))
 
@@ -152,7 +172,10 @@ def register():
     if not TOKEN_OK:
         return err("BOT_TOKEN topilmadi. Render, Environment bo'limiga BOT_TOKEN qo'shing.", 500)
     if not BOT_USER:
-        return err("Bot tokeni noto'g'ri yoki Telegram javob bermayapti. @BotFather'dan yangi token oling.", 500)
+        get_me()
+        start_poller()
+    if not BOT_USER:
+        return err(f"Telegram botga ulanib bo'lmadi: {BOT_ERR or 'javob yoq'}", 500)
     with db() as c:
         old = c.execute("SELECT verified FROM users WHERE username=?", (f["username"],)).fetchone()
         if old and old["verified"]:
